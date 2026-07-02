@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datadog Monitoring Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#171326;--muted:#6b667a;--line:#e9e7f2;--bg:#f5f6fb;--panel:#fff;--purple:#6d28d9;--violet:#8b5cf6;--blue:#2563eb;--green:#16a34a;--amber:#b45309;--red:#dc2626}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}
+.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top left,#ede9fe,transparent 34%),linear-gradient(135deg,#10052e,#24105c)}
+.login-card{width:min(420px,calc(100% - 32px));background:#fff;border-radius:14px;padding:30px;border:1px solid rgba(255,255,255,.25);box-shadow:0 24px 60px rgba(8,4,24,.28)}
+.login-card h1{font-size:28px;color:var(--purple);margin-bottom:8px}.login-card p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;font-weight:800;color:#4b465d}.field input{height:44px;border:1px solid #dedbea;border-radius:9px;padding:0 12px}
+.primary{height:44px;border:0;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;font-weight:800;cursor:pointer;width:100%}
+.hint{margin-top:14px;padding:10px 12px;background:#f7f5ff;border:1px solid #ebe6ff;border-radius:9px;color:#5b21b6;font-size:12px}
+.app{display:none;min-height:100vh}.app.ready{display:block}.shell{display:flex;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#10052e;color:#fff;padding:18px 14px;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 18px;font-size:24px;font-weight:900}.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--purple),#38bdf8);display:grid;place-items:center}
+.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:rgba(255,255,255,.78);text-align:left;min-height:40px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.nav button.active,.nav button:hover{color:#fff;background:linear-gradient(135deg,var(--purple),var(--violet))}
+.status-box{margin-top:auto;border-radius:12px;background:rgba(255,255,255,.08);padding:15px;border:1px solid rgba(255,255,255,.1);font-size:12px;color:rgba(255,255,255,.76)}
+.status-box strong{display:block;color:#fff;margin-bottom:9px}.status-ok{color:#45d483;font-weight:800;margin-bottom:8px}
+.logout{margin-top:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;height:38px;cursor:pointer}
+.main{margin-left:230px;width:calc(100% - 230px);min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}
+.topbar h1{font-size:24px;color:#4c1d95}.topbar p{font-size:13px;color:var(--muted);margin-top:4px}.top-actions{display:flex;align-items:center;gap:12px}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-weight:900}
+.content{padding:24px 30px 34px}.page{display:none}.page.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 1px 5px rgba(17,12,46,.04)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.kpi-label{color:#606070;font-size:12px;font-weight:900;text-transform:uppercase}.kpi-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#ede9fe;color:var(--purple);font-weight:900}
+.kpi-value{font-size:30px;font-weight:900;color:#120f22}.kpi-sub{font-size:12px;color:#777585;margin-top:4px}.trend{font-size:12px;margin-top:9px;color:var(--green);font-weight:700}
+.grid-2{display:grid;grid-template-columns:1.3fr .9fr;gap:16px;margin-bottom:16px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 1px 5px rgba(17,12,46,.04)}.panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.panel-title h2{font-size:15px;text-transform:uppercase}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900}.green{background:#dcfce7;color:var(--green)}.red{background:#fee2e2;color:var(--red)}.amber{background:#fef3c7;color:var(--amber)}.blue{background:#dbeafe;color:#1d4ed8}.purple{background:#ede9fe;color:var(--purple)}
+.chart{height:190px;display:flex;align-items:end;gap:8px;border-bottom:1px solid #eeeef5;padding:12px 4px}.bar{flex:1;min-width:9px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--violet),#38bdf8)}
+.line-card svg{width:100%;height:190px;display:block}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.module{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;transition:.2s}.module:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(109,40,217,.12)}
+.module-art{height:118px;background:linear-gradient(135deg,#12072f,#6d28d9 55%,#38bdf8);position:relative}.module-art:after{content:"";position:absolute;inset:22px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.24) 0 8px,transparent 8px 18px)}
+.module-body{padding:15px}.module h3{font-size:15px;color:var(--purple);margin-bottom:6px}.module p{font-size:12px;line-height:1.5;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:#858394;font-size:11px;text-transform:uppercase;text-align:left;border-bottom:1px solid #eeeef5;padding:10px 8px}td{border-bottom:1px solid #f3f3f8;padding:12px 8px;color:#3a3648}
+.metric-row{display:grid;grid-template-columns:150px 1fr 58px;align-items:center;gap:12px;margin:12px 0;font-size:13px}.progress{height:8px;background:#f0eef8;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--purple),#22c55e)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.mini-card{background:#fafafe;border:1px solid #eeeef5;border-radius:10px;padding:16px}.mini-card h3{font-size:15px;margin-bottom:6px}.mini-card p{font-size:12px;line-height:1.5;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid label{font-size:12px;font-weight:800;color:#4b465d}.form-grid input,.form-grid select{width:100%;height:42px;border:1px solid #deddea;border-radius:9px;padding:0 12px;background:#fff}
+@media(max-width:1050px){.kpi-grid,.cards,.modules,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{display:block}.sidebar{position:static;width:100%;max-height:none}.main{margin-left:0;width:100%}.topbar{height:auto;padding:18px;align-items:flex-start}.content{padding:18px}.kpi-grid,.cards,.modules,.grid-3,.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="login" id="loginView">
+  <form class="login-card" id="loginForm">
+    <h1>DATADOG</h1>
+    <p>Sign in to open the monitoring dashboard.</p>
+    <div class="field"><label>Username</label><input id="loginUser" value="admin" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" value="admin" autocomplete="current-password"></div>
+    <button class="primary" type="submit">Login</button>
+    <div class="hint">Demo login: admin / admin. Everything runs inside this single index.html file.</div>
+  </form>
+</section>
+
+<section class="app" id="appView">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">D</span><span>DATADOG</span></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="status-box">
+        <strong>Datadog Status</strong>
+        <div class="status-ok">All Systems Operational</div>
+        <div>Site: datadoghq.com</div>
+        <div>API Key: dd_api_**********</div>
+        <div>Updated: just now</div>
+      </div>
+      <button class="logout" id="logoutBtn">Logout</button>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Overview of infrastructure, APM, logs, alerts, and reports.</p></div>
+        <div class="top-actions"><span class="pill green">Live</span><div class="avatar" id="avatar">A</div></div>
+      </header>
+      <div class="content" id="pages"></div>
+    </main>
+  </div>
+</section>
+
+<script>
+const modules=[
+  ["overview","Overview","Dashboard","Overview of infrastructure, APM, logs, alerts, and reports."],
+  ["datadog","Datadog Integration","Datadog Integration","API integration, metrics collection, APM, and log monitoring."],
+  ["metrics","Metrics","Metrics","CPU, memory, disk, network, and service-level measurements."],
+  ["apm","APM","APM","Application traces, latency, throughput, errors, and dependencies."],
+  ["infrastructure","Infrastructure","Infrastructure","Hosts, containers, databases, and cloud resource health."],
+  ["logs","Logs","Log Analytics","Centralized log search, filtering, error breakdowns, and insights."],
+  ["realtime","Real-Time Dashboard","Real-Time Monitoring","Live CPU, memory, disk, and network metrics."],
+  ["alerts","Alerts","Alert Management","Manage alerts, notifications, and critical incidents."],
+  ["monitors","Monitors","Monitors","SLO, uptime, threshold, and anomaly monitor tracking."],
+  ["dashboards","Dashboards","Dashboards","Custom dashboard inventory and shared views."],
+  ["integrations","Integrations","Integrations","Connected tools, cloud providers, and data pipelines."],
+  ["reports","Reports","Reports","Daily, weekly, and monthly monitoring report summaries."],
+  ["ai","AI Observability","AI Observability","Anomaly detection, predicted failures, and recommendations."],
+  ["settings","Settings","Settings","Account, API, notification, and dashboard preferences."]
+];
+const pageData={
+overview:{kpis:[["Servers","24","All systems","1 vs yesterday"],["CPU Usage","58%","Average","5.2% lower than last hour"],["Memory Usage","62%","Average","3.1% higher than last hour"],["Active Alerts","7","Critical","2 new alerts"]],body:`
+<div class="grid-2"><div class="panel line-card"><div class="panel-title"><h2>CPU Usage Over Time</h2><span class="pill purple">24 hours</span></div><svg viewBox="0 0 600 190"><polyline points="0,132 75,118 150,96 225,82 300,88 375,64 450,91 525,74 600,84" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/><polygon points="0,132 75,118 150,96 225,82 300,88 375,64 450,91 525,74 600,84 600,190 0,190" fill="rgba(124,58,237,.08)"/></svg></div><div class="panel"><div class="panel-title"><h2>Top Services</h2></div><div class="metric-row"><span>Web Server</span><div class="progress"><div class="fill" style="width:35%"></div></div><strong>35%</strong></div><div class="metric-row"><span>Database</span><div class="progress"><div class="fill" style="width:25%"></div></div><strong>25%</strong></div><div class="metric-row"><span>API Service</span><div class="progress"><div class="fill" style="width:20%"></div></div><strong>20%</strong></div><div class="metric-row"><span>Cache</span><div class="progress"><div class="fill" style="width:10%"></div></div><strong>10%</strong></div></div></div>
+<div class="panel"><div class="panel-title"><h2>Monitoring Modules</h2><span class="pill blue">Single file app</span></div><div class="modules">${modules.slice(1).map(m=>`<div class="module" data-open="${m[0]}"><div class="module-art"></div><div class="module-body"><h3>${m[1]}</h3><p>${m[3]}</p></div></div>`).join("")}</div></div>
+<div class="grid-2"><div class="panel"><div class="panel-title"><h2>Recent Alerts</h2></div>${alertTable()}</div><div class="panel"><div class="panel-title"><h2>System Health</h2><span class="pill green">Healthy</span></div><div class="metric-row"><span>Uptime</span><div class="progress"><div class="fill" style="width:99%"></div></div><strong>99.98%</strong></div><div class="metric-row"><span>Response Time</span><div class="progress"><div class="fill" style="width:60%"></div></div><strong>245ms</strong></div><div class="metric-row"><span>Error Budget</span><div class="progress"><div class="fill" style="width:82%"></div></div><strong>82%</strong></div></div></div>`},
+alerts:{kpis:[["Total Alerts","18","Last 24 hours","3 today"],["Critical","7","Needs action","2 new"],["Warning","6","Monitor closely","Stable"],["Resolved","5","Closed","Auto/manual"]],body:`<div class="panel"><div class="panel-title"><h2>Active Alerts</h2><span class="pill red">7 Critical</span></div>${alertTable()}</div>`},
+reports:{kpis:[["Reports Generated","142","This period","+12 this week"],["Avg Uptime","99.98%","Across services","+0.02%"],["Avg Response","245ms","p95","+8ms"],["Data Points","4.2M","Collected","+180K"]],body:`<div class="grid-2"><div class="panel"><div class="panel-title"><h2>Report Trend</h2><span class="pill purple">14 days</span></div><div class="chart" data-bars="8,10,7,12,15,11,9,14,16,13,10,17,15,12"></div></div><div class="panel"><div class="panel-title"><h2>Module Status</h2></div><table><tr><td>Infrastructure</td><td><span class="pill green">Healthy</span></td></tr><tr><td>APM</td><td><span class="pill green">Healthy</span></td></tr><tr><td>Alert Management</td><td><span class="pill amber">Warning</span></td></tr><tr><td>AI Observability</td><td><span class="pill green">Healthy</span></td></tr></table></div></div><div class="panel"><div class="panel-title"><h2>Report History</h2></div><table><thead><tr><th>Report</th><th>Type</th><th>Owner</th><th>Date</th><th>Status</th></tr></thead><tbody><tr><td>Daily Infrastructure Summary</td><td>Daily</td><td>admin</td><td>Jul 02, 2026</td><td><span class="pill green">Ready</span></td></tr><tr><td>Weekly APM Performance</td><td>Weekly</td><td>aditya</td><td>Jun 29, 2026</td><td><span class="pill green">Ready</span></td></tr><tr><td>Log Analytics Digest</td><td>Weekly</td><td>shourya</td><td>Jun 28, 2026</td><td><span class="pill amber">Processing</span></td></tr></tbody></table></div>`},
+settings:{kpis:[["Users","8","Active accounts","2 admins"],["API Keys","3","Configured","All valid"],["Notifications","12","Rules enabled","Email + Slack"],["Theme","Light","Current mode","Default"]],body:`<div class="panel"><div class="panel-title"><h2>Settings</h2><span class="pill green">Saved locally</span></div><div class="form-grid"><div><label>Organization</label><input value="Datadog Monitoring"></div><div><label>Default Region</label><select><option>US East</option><option>US West</option><option>Asia Pacific</option></select></div><div><label>Alert Email</label><input value="admin@example.com"></div><div><label>Refresh Interval</label><select><option>30 seconds</option><option>1 minute</option><option>5 minutes</option></select></div></div></div>`}
+};
+function genericPage(title){
+ const seed={datadog:["API Calls","1.8M","Success Rate","99.9%","Agents","24","Events","6.4K"],metrics:["CPU Avg","58%","Memory Avg","62%","Disk I/O","41%","Network","312 Mbps"],apm:["Requests","2.4M","Latency p95","245ms","Error Rate","0.18%","Services","18"],infrastructure:["Hosts","24","Containers","112","Databases","6","Cloud Regions","3"],logs:["Logs/min","1.24M","Errors/min","4,312","Warnings","12,748","Indexed","98%"],realtime:["CPU Live","58%","Memory Live","62%","Disk Live","41%","Network Live","312 Mbps"],monitors:["Total Monitors","42","Passing","36","Warning","4","Failed","2"],dashboards:["Dashboards","16","Shared","9","Private","7","Views","1.2K"],integrations:["Connected","21","Healthy","19","Needs Auth","2","Events","8.5K"],ai:["Anomalies","12","Predictions","4","Prevented","8","Recommendations","15"]}[title]||["Metric A","24","Metric B","58%","Metric C","62%","Metric D","7"];
+ return {kpis:[[seed[0],seed[1],"Current","Live"],[seed[2],seed[3],"Current","Updated"],[seed[4],seed[5],"Current","Stable"],[seed[6],seed[7],"Current","Trending"]],body:`<div class="grid-2"><div class="panel"><div class="panel-title"><h2>${modules.find(m=>m[0]===title)?.[2]||"Module"} Trend</h2><span class="pill green">Live</span></div><div class="chart" data-bars="42,48,55,60,58,65,70,62,58,66,71,64"></div></div><div class="panel"><div class="panel-title"><h2>Service Snapshot</h2></div><table><thead><tr><th>Name</th><th>Value</th><th>Status</th></tr></thead><tbody><tr><td>web-server-01</td><td>54%</td><td><span class="pill green">OK</span></td></tr><tr><td>db-primary-02</td><td>71%</td><td><span class="pill amber">High</span></td></tr><tr><td>worker-node-05</td><td>82%</td><td><span class="pill red">Critical</span></td></tr><tr><td>cache-node-03</td><td>33%</td><td><span class="pill green">OK</span></td></tr></tbody></table></div></div><div class="cards"><div class="mini-card"><h3>Anomaly Detection</h3><p>AI flags abnormal usage and unusual patterns before incidents expand.</p></div><div class="mini-card"><h3>Threshold Rules</h3><p>Warning and critical limits are tracked across hosts and services.</p></div><div class="mini-card"><h3>Export Ready</h3><p>Module data is ready for operational reporting and audit summaries.</p></div><div class="mini-card"><h3>Single File</h3><p>This screen is rendered from index.html without separate module pages.</p></div></div>`}
+}
+function alertTable(){return `<table><thead><tr><th>Alert</th><th>Severity</th><th>Module</th><th>Time</th><th>Status</th></tr></thead><tbody><tr><td>High CPU Usage on Server-1</td><td><span class="pill red">Critical</span></td><td>Infrastructure</td><td>2 mins ago</td><td><span class="pill blue">Open</span></td></tr><tr><td>Disk Space Low on Server-3</td><td><span class="pill amber">Warning</span></td><td>Infrastructure</td><td>10 mins ago</td><td><span class="pill blue">Open</span></td></tr><tr><td>Payment Service Error Rate Spike</td><td><span class="pill red">Critical</span></td><td>APM</td><td>22 mins ago</td><td><span class="pill blue">Open</span></td></tr><tr><td>SSL Certificate Expiring Soon</td><td><span class="pill blue">Info</span></td><td>Integration</td><td>1 hr ago</td><td><span class="pill green">Resolved</span></td></tr></tbody></table>`}
+function build(){
+ nav.innerHTML=modules.map(m=>`<button data-page="${m[0]}">${m[1]}</button>`).join("");
+ pages.innerHTML=modules.map(m=>{const d=pageData[m[0]]||genericPage(m[0]);return `<section class="page" id="page-${m[0]}"><div class="kpi-grid">${d.kpis.map((k,i)=>`<div class="kpi"><div class="kpi-top"><span class="kpi-label">${k[0]}</span><span class="kpi-icon">${i+1}</span></div><div class="kpi-value">${k[1]}</div><div class="kpi-sub">${k[2]}</div><div class="trend">${k[3]}</div></div>`).join("")}</div>${d.body}</section>`}).join("");
+ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+ document.querySelectorAll("[data-open]").forEach(c=>c.addEventListener("click",()=>openPage(c.dataset.open)));
+ document.querySelectorAll(".chart[data-bars]").forEach(chart=>{chart.innerHTML="";const vals=chart.dataset.bars.split(",").map(Number),max=Math.max(...vals,1);vals.forEach(v=>{const bar=document.createElement("div");bar.className="bar";bar.style.height=Math.max(6,Math.round(v/max*100))+"%";bar.title=v;chart.appendChild(bar)})});
+}
+function openPage(id){
+ const item=modules.find(m=>m[0]===id)||modules[0];
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+item[0]));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===item[0]));
+ pageTitle.textContent=item[2];pageSub.textContent=item[3];location.hash=item[0];
+}
+function showApp(){
+ const user=sessionStorage.getItem("user")||"admin";
+ loginView.style.display="none";appView.classList.add("ready");avatar.textContent=user.charAt(0).toUpperCase();build();openPage((location.hash||"#overview").slice(1));
+}
+loginForm.addEventListener("submit",e=>{e.preventDefault();sessionStorage.setItem("loggedIn","1");sessionStorage.setItem("user",loginUser.value||"admin");showApp()});
+logoutBtn.addEventListener("click",()=>{sessionStorage.clear();location.hash="";appView.classList.remove("ready");loginView.style.display="grid"});
+if(sessionStorage.getItem("loggedIn"))showApp();
+</script>
+</body>
+</html>
